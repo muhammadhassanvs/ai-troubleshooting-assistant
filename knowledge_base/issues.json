@@ -32,9 +32,14 @@
     "title": "Payment transaction timeout",
     "category": "Payment Processing",
     "symptoms": [
-      "Payment requests take too long",
-      "Transactions fail due to timeout",
-      "Payment status remains pending"
+    "Payment requests take too long to complete",
+    "Payment request timed out",
+    "Payment gateway response exceeds the configured timeout",
+    "Transactions fail because of request timeout",
+    "Application does not receive a timely payment gateway response",
+    "Payment is taking too long to respond",
+    "Payment processing is unusually slow",
+    "Payment request is waiting too long for a response"
     ],
     "possible_causes": [
       "Slow payment gateway response",
@@ -138,5 +143,333 @@
       "Escalate infrastructure capacity concerns to the infrastructure team"
     ],
     "escalation_team": "Infrastructure Team"
-  }
+  },
+  {
+    "id": "KB-006",
+    "title": "Payment transaction declined",
+    "category": "Payment Processing",
+    "symptoms": [
+        "Payment transaction is declined",
+        "Customer receives a payment failure message",
+        "Payment is rejected by the payment gateway"
+    ],
+    "possible_causes": [
+        "Insufficient account balance",
+        "Card issuer declined the transaction",
+        "Incorrect card details",
+        "Transaction blocked by fraud detection rules",
+        "Payment method does not support the transaction"
+    ],
+    "diagnostic_checks": [
+        "Check the transaction status and response code",
+        "Review the payment gateway response message",
+        "Verify the payment details without exposing sensitive card information",
+        "Check whether the issuer or fraud system rejected the transaction"
+    ],
+    "known_resolutions": [
+        "Ask the customer to verify their payment details",
+        "Ask the customer to contact their card issuer when the issuer declines the transaction",
+        "Escalate suspected fraud-rule issues to the appropriate risk team",
+        "Suggest an alternative supported payment method when appropriate"
+    ],
+    "escalation_team": "Payment Operations Team"
+    },
+    {
+    "id": "KB-007",
+    "title": "Duplicate payment transaction",
+    "category": "Payment Processing",
+    "symptoms": [
+        "Customer reports being charged twice",
+        "Multiple transactions appear for the same payment",
+        "Duplicate payment records are created",
+        "Customer receives multiple payment confirmations"
+    ],
+    "possible_causes": [
+        "Customer submitted the payment multiple times",
+        "Application retried a payment request",
+        "Duplicate requests were processed",
+        "Idempotency protection was missing or incorrectly configured"
+    ],
+    "diagnostic_checks": [
+        "Compare transaction IDs and payment timestamps",
+        "Verify whether multiple transactions were successfully completed",
+        "Check application logs for repeated payment requests",
+        "Review retry behavior and idempotency configuration"
+    ],
+    "known_resolutions": [
+        "Confirm the actual transaction status before taking action",
+        "Escalate confirmed duplicate charges to Payment Operations",
+        "Review payment retry logic",
+        "Implement or correct idempotency handling where required"
+    ],
+    "escalation_team": "Payment Operations Team"
+    },
+    {
+    "id": "KB-008",
+    "title": "Payment status stuck as pending",
+    "category": "Payment Processing",
+    "symptoms": [
+        "Payment remains in pending status",
+        "Customer has not received payment confirmation",
+        "Transaction status is not updated",
+        "Payment gateway response is delayed"
+    ],
+    "possible_causes": [
+        "Payment gateway has not returned a final response",
+        "Delayed transaction status update",
+        "Webhook notification was not received",
+        "Payment status synchronization failure"
+    ],
+    "diagnostic_checks": [
+        "Check the transaction ID and current payment status",
+        "Review payment gateway response logs",
+        "Check whether a webhook notification was received",
+        "Compare transaction timestamps across services"
+    ],
+    "known_resolutions": [
+        "Verify the final transaction status with the payment gateway",
+        "Check and process pending status updates through the approved workflow",
+        "Investigate missing webhook notifications",
+        "Avoid initiating another payment until the original transaction status is confirmed"
+    ],
+    "escalation_team": "Payment Operations Team"
+    },
+    {
+    "id": "KB-009",
+    "title": "API rate limit exceeded",
+    "category": "API",
+    "symptoms": [
+        "API returns HTTP 429 Too Many Requests",
+        "API requests are temporarily rejected",
+        "Application receives rate limit errors",
+        "API requests fail during high traffic"
+    ],
+    "possible_causes": [
+        "Too many requests sent within the allowed time window",
+        "Application retry logic generates excessive requests",
+        "Configured API rate limit has been exceeded",
+        "Multiple clients are sharing the same API credentials"
+    ],
+    "diagnostic_checks": [
+        "Check the API response for rate limit information",
+        "Review request frequency and traffic patterns",
+        "Inspect application logs for repeated requests",
+        "Check configured rate limits and response headers"
+    ],
+    "known_resolutions": [
+        "Reduce request frequency",
+        "Implement appropriate request throttling",
+        "Use exponential backoff when retrying requests",
+        "Review API usage limits with the API provider"
+    ],
+    "escalation_team": "API Support Team"
+    },
+    {
+    "id": "KB-010",
+    "title": "API access forbidden",
+    "category": "API Authorization",
+    "symptoms": [
+        "API returns HTTP 403 Forbidden",
+        "Authenticated API requests are rejected",
+        "User cannot access a specific API resource",
+        "Application receives permission denied errors"
+    ],
+    "possible_causes": [
+        "User or application lacks the required permissions",
+        "API access role is incorrectly configured",
+        "IP address is blocked by access policies",
+        "Requested resource is restricted"
+    ],
+    "diagnostic_checks": [
+        "Confirm that authentication is successful",
+        "Review user and application permission settings",
+        "Check API access policies and role assignments",
+        "Verify whether IP restrictions are configured"
+    ],
+    "known_resolutions": [
+        "Assign the required permissions through the approved access management process",
+        "Correct incorrect role or access configurations",
+        "Review IP restrictions with the security team",
+        "Escalate unexplained authorization failures for investigation"
+    ],
+    "escalation_team": "Backend and Security Team"
+    },
+    {
+    "id": "KB-011",
+    "title": "API endpoint not found",
+    "category": "API",
+    "symptoms": [
+        "API returns HTTP 404 Not Found",
+        "Requested API endpoint cannot be accessed",
+        "Application receives resource not found errors",
+        "API integration fails for a specific endpoint"
+    ],
+    "possible_causes": [
+        "Incorrect API endpoint URL",
+        "Requested resource does not exist",
+        "Incorrect API version in the request URL",
+        "API route is not configured on the server"
+    ],
+    "diagnostic_checks": [
+        "Verify the requested API URL",
+        "Check the HTTP request path and method",
+        "Confirm the API version being used",
+        "Review server routing configuration and application logs"
+    ],
+    "known_resolutions": [
+        "Correct the API endpoint URL",
+        "Use the correct API version",
+        "Verify that the requested resource exists",
+        "Escalate missing server-side routes to the backend team"
+    ],
+    "escalation_team": "Backend Engineering Team"
+    },
+    {
+    "id": "KB-012",
+    "title": "DNS resolution failure",
+    "category": "Networking",
+    "symptoms": [
+        "Application cannot resolve a hostname",
+        "DNS lookup fails",
+        "API requests fail with hostname resolution errors",
+        "Application cannot reach a server using its domain name"
+    ],
+    "possible_causes": [
+        "DNS server is unavailable",
+        "Incorrect DNS configuration",
+        "Domain name is incorrect",
+        "DNS records are missing or outdated",
+        "Network connectivity problems"
+    ],
+    "diagnostic_checks": [
+        "Verify the hostname being accessed",
+        "Use nslookup to check DNS resolution",
+        "Check configured DNS servers",
+        "Compare hostname resolution from affected and unaffected systems",
+        "Check network connectivity"
+    ],
+    "known_resolutions": [
+        "Correct an incorrectly configured hostname",
+        "Restore DNS server availability",
+        "Correct DNS records through the responsible DNS administrator",
+        "Resolve network connectivity issues"
+    ],
+    "escalation_team": "Network Operations Team"
+    },
+    {
+    "id": "KB-013",
+    "title": "High server memory utilization",
+    "category": "Infrastructure",
+    "symptoms": [
+        "Server memory utilization remains unusually high",
+        "Application becomes slow or unresponsive",
+        "Services restart unexpectedly",
+        "Application reports out-of-memory errors"
+    ],
+    "possible_causes": [
+        "Memory leak in an application",
+        "Too many processes running simultaneously",
+        "Insufficient server memory",
+        "Resource-intensive background jobs",
+        "Unexpected increase in application workload"
+    ],
+    "diagnostic_checks": [
+        "Check current memory utilization",
+        "Identify processes consuming excessive memory",
+        "Review application logs for out-of-memory errors",
+        "Compare memory usage with normal operating levels",
+        "Check whether memory usage continuously increases over time"
+    ],
+    "known_resolutions": [
+        "Investigate and fix memory leaks",
+        "Optimize resource-intensive processes",
+        "Review background job execution",
+        "Escalate infrastructure capacity concerns to the infrastructure team"
+    ],
+    "escalation_team": "Infrastructure Team"
+    },
+    {
+    "id": "KB-014",
+    "title": "Application service unavailable",
+    "category": "Application",
+    "symptoms": [
+    "Application returns HTTP 503 Service Unavailable",
+    "Users cannot access the application",
+    "Application service is not responding",
+    "Requests fail because the service is unavailable",
+    "Website is not accessible because the server is down",
+    "Application is completely unavailable",
+    "Users cannot connect to the application",
+    "Application server is not responding to requests"
+    ],
+    "possible_causes": [
+        "Application service has stopped",
+        "Server is overloaded",
+        "Application deployment or restart failed",
+        "A required backend dependency is unavailable",
+        "Health checks are failing"
+    ],
+    "diagnostic_checks": [
+        "Check application service status",
+        "Review application logs for startup or runtime errors",
+        "Check server resource utilization",
+        "Verify the availability of required dependencies",
+        "Review service health check results"
+    ],
+    "known_resolutions": [
+        "Restore the application service if it has stopped",
+        "Resolve identified application startup or runtime errors",
+        "Investigate overloaded server resources",
+        "Restore unavailable dependencies",
+        "Escalate deployment-related failures to the backend team"
+    ],
+    "escalation_team": "Application Support Team"
+    },
+    {
+    "id": "KB-015",
+    "title": "Webhook delivery failure",
+    "category": "Integration",
+    "symptoms": [
+    "Application does not receive webhook notifications",
+    "Webhook delivery attempts fail",
+    "Payment status is not updated after a transaction",
+    "Webhook endpoint returns an error response",
+    "Application is not receiving payment notifications",
+    "Payment notifications are not reaching the application",
+    "Payment event updates are missing",
+    "External service notifications are not delivered"
+    ],
+    "possible_causes": [
+        "Webhook endpoint is unavailable",
+        "Incorrect webhook URL configuration",
+        "Network connectivity problems",
+        "Webhook authentication validation failure",
+        "Endpoint takes too long to respond"
+    ],
+    "diagnostic_checks": [
+        "Verify the configured webhook URL",
+        "Check webhook delivery logs and response codes",
+        "Confirm that the receiving endpoint is available",
+        "Review webhook authentication configuration",
+        "Check endpoint response time and timeout logs"
+    ],
+    "known_resolutions": [
+        "Correct an invalid webhook URL",
+        "Restore the receiving application endpoint",
+        "Resolve identified network connectivity issues",
+        "Correct webhook authentication configuration",
+        "Review retry handling and endpoint response time"
+    ],
+    "escalation_team": "Integration Support Team"
+    }
+
+
+
+
+
+
+
+
+
+
 ]
