@@ -26,14 +26,15 @@ def prepare_issue_text(issue):
         issue.get("category", ""),
         *issue.get("symptoms", []),
         *issue.get("possible_causes", []),
-        *issue.get("diagnostic_checks", [])
+        *issue.get("diagnostic_checks", []),
+        *issue.get("known_resolutions", [])
     ]
 
     return " ".join(fields)
 
 
-def search_knowledge_base(query, top_k=3):
-    """Find the most relevant knowledge-base entries."""
+def search_knowledge_base(query, top_k=3, min_similarity=0.15):
+    """Find relevant knowledge-base entries."""
 
     if not query or not query.strip():
         return []
@@ -48,7 +49,6 @@ def search_knowledge_base(query, top_k=3):
         for issue in issues
     ]
 
-    # Convert documents into TF-IDF vectors
     vectorizer = TfidfVectorizer(
         stop_words="english",
         ngram_range=(1, 2)
@@ -56,20 +56,16 @@ def search_knowledge_base(query, top_k=3):
 
     try:
         document_vectors = vectorizer.fit_transform(documents)
-
-        # Convert user query into a vector
         query_vector = vectorizer.transform([query])
 
     except ValueError:
         return []
 
-    # Calculate similarity scores
     similarity_scores = cosine_similarity(
         query_vector,
         document_vectors
     ).flatten()
 
-    # Rank results from highest to lowest similarity
     ranked_indices = similarity_scores.argsort()[::-1]
 
     results = []
@@ -77,12 +73,16 @@ def search_knowledge_base(query, top_k=3):
     for index in ranked_indices:
 
         score = float(similarity_scores[index])
-        # Ignore results with no meaningful similarity
-        if score < 0.05:
+
+        # Ignore weak matches
+        if score < min_similarity:
             continue
+
         result = issues[index].copy()
         result["similarity_score"] = round(score, 4)
+
         results.append(result)
+
         if len(results) >= top_k:
             break
 
