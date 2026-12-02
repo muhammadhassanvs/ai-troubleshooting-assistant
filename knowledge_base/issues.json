@@ -1,0 +1,142 @@
+
+[
+  {
+    "id": "KB-001",
+    "title": "Payment API returning HTTP 500 error",
+    "category": "Payment API",
+    "symptoms": [
+      "Payment API returns 500 Internal Server Error",
+      "Payment requests fail unexpectedly",
+      "Customers cannot complete payments"
+    ],
+    "possible_causes": [
+      "Unhandled application exception",
+      "Payment service dependency failure",
+      "Incorrect application configuration"
+    ],
+    "diagnostic_checks": [
+      "Review application logs for exceptions",
+      "Check payment service dependency availability",
+      "Verify API configuration",
+      "Check whether all payment requests are affected"
+    ],
+    "known_resolutions": [
+      "Fix the application exception identified in logs",
+      "Restore unavailable dependencies",
+      "Correct invalid application configuration"
+    ],
+    "escalation_team": "Backend Engineering Team"
+  },
+  {
+    "id": "KB-002",
+    "title": "Payment transaction timeout",
+    "category": "Payment Processing",
+    "symptoms": [
+      "Payment requests take too long",
+      "Transactions fail due to timeout",
+      "Payment status remains pending"
+    ],
+    "possible_causes": [
+      "Slow payment gateway response",
+      "Network connectivity problems",
+      "High application response time"
+    ],
+    "diagnostic_checks": [
+      "Check payment gateway response time",
+      "Review application timeout logs",
+      "Check network connectivity",
+      "Compare transaction timestamps"
+    ],
+    "known_resolutions": [
+      "Resolve identified network connectivity issues",
+      "Escalate gateway-side delays to Payment Operations",
+      "Review timeout configuration with the backend team"
+    ],
+    "escalation_team": "Payment Operations Team"
+  },
+  {
+    "id": "KB-003",
+    "title": "Database connection failure",
+    "category": "Database",
+    "symptoms": [
+      "Application cannot connect to database",
+      "Database connection refused",
+      "Database connection timeout"
+    ],
+    "possible_causes": [
+      "Database service unavailable",
+      "Incorrect database credentials",
+      "Network connectivity failure",
+      "Maximum database connections reached"
+    ],
+    "diagnostic_checks": [
+      "Check database service status",
+      "Verify database hostname and port",
+      "Validate database credentials securely",
+      "Check active database connections"
+    ],
+    "known_resolutions": [
+      "Restore the database service if unavailable",
+      "Correct invalid connection configuration",
+      "Resolve network connectivity issues",
+      "Investigate connection pool limits"
+    ],
+    "escalation_team": "Database Administration Team"
+  },
+  {
+    "id": "KB-004",
+    "title": "API authentication failure",
+    "category": "Authentication",
+    "symptoms": [
+      "API returns HTTP 401 Unauthorized",
+      "API requests are rejected",
+      "Authentication token is invalid"
+    ],
+    "possible_causes": [
+      "Expired access token",
+      "Invalid API credentials",
+      "Incorrect authentication header",
+      "Token signature validation failure"
+    ],
+    "diagnostic_checks": [
+      "Check token expiration",
+      "Verify authentication header format",
+      "Confirm credentials are configured correctly",
+      "Review authentication service logs"
+    ],
+    "known_resolutions": [
+      "Generate a new valid access token",
+      "Correct the authentication header",
+      "Update invalid credentials through the approved secure process"
+    ],
+    "escalation_team": "Backend and Security Team"
+  },
+  {
+    "id": "KB-005",
+    "title": "High server CPU utilization",
+    "category": "Infrastructure",
+    "symptoms": [
+      "Server response is slow",
+      "CPU utilization remains unusually high",
+      "Application performance is degraded"
+    ],
+    "possible_causes": [
+      "High application workload",
+      "Resource-intensive processes",
+      "Unexpected background jobs",
+      "Application performance issue"
+    ],
+    "diagnostic_checks": [
+      "Check current CPU utilization",
+      "Identify processes consuming high CPU",
+      "Review application performance logs",
+      "Compare resource usage with normal operating levels"
+    ],
+    "known_resolutions": [
+      "Investigate and optimize resource-intensive processes",
+      "Review background job execution",
+      "Escalate infrastructure capacity concerns to the infrastructure team"
+    ],
+    "escalation_team": "Infrastructure Team"
+  }
+]
