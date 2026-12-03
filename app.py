@@ -1,8 +1,14 @@
 
+import logging
+
 import streamlit as st
 
-from modules.retrieval import search_knowledge_base
+from modules.retrieval import search_knowledge_base, is_ambiguous
 from modules.ai_response import generate_ai_response
+
+
+# Logger for debugging
+logger = logging.getLogger(__name__)
 
 
 # Page configuration
@@ -11,6 +17,7 @@ st.set_page_config(
     page_icon="🔧",
     layout="centered"
 )
+
 
 # Application heading
 st.title("🔧 AI Troubleshooting Assistant")
@@ -46,21 +53,44 @@ if user_query:
         try:
             retrieved_issues = search_knowledge_base(user_query)
 
-            ai_response = generate_ai_response(
-                user_query,
-                retrieved_issues
-            )
+            # Check whether the retrieval results are ambiguous
+            if is_ambiguous(retrieved_issues):
+
+                ai_response = (
+                    "I found multiple potentially relevant issues, "
+                    "so I don't want to guess the cause.\n\n"
+                    "Could you provide the exact error message or "
+                    "transaction status and explain what happened?"
+                )
+
+                response_sources = []
+
+            else:
+                ai_response = generate_ai_response(
+                    user_query,
+                    retrieved_issues
+                )
+
+                response_sources = retrieved_issues
 
             st.session_state.messages.append({
                 "role": "assistant",
                 "content": ai_response,
-                "sources": retrieved_issues
+                "sources": response_sources
             })
 
-        except Exception as error:
+        except Exception:
+            # Log technical details in the terminal
+            logger.exception("Error while processing troubleshooting request")
+
+            # Show a safe message to the user
             st.session_state.messages.append({
                 "role": "assistant",
-                "content": f"An error occurred: {error}",
+                "content": (
+                    "Sorry, something went wrong while processing "
+                    "your request. Please try again later. "
+                    "If the problem continues, contact the support team."
+                ),
                 "sources": []
             })
 

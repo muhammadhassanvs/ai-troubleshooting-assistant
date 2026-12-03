@@ -10,31 +10,47 @@ from sklearn.metrics.pairwise import cosine_similarity
 BASE_DIR = Path(__file__).resolve().parent.parent
 KNOWLEDGE_BASE_PATH = BASE_DIR / "knowledge_base" / "issues.json"
 
+# Retrieval configuration
+MIN_SIMILARITY = 0.15
+AMBIGUITY_MIN_SCORE = 0.20
+AMBIGUITY_MIN_GAP = 0.05
+
 
 def load_knowledge_base():
-    """Load technical issues from the JSON knowledge base."""
+    """Load technical issues from the knowledge base."""
 
     with open(KNOWLEDGE_BASE_PATH, "r", encoding="utf-8") as file:
         return json.load(file)
 
 
 def prepare_issue_text(issue):
-    """Combine relevant fields into searchable text."""
+    """Prepare searchable text with greater emphasis on titles and symptoms."""
 
-    fields = [
-        issue.get("title", ""),
-        issue.get("category", ""),
-        *issue.get("symptoms", []),
-        *issue.get("possible_causes", []),
-        *issue.get("diagnostic_checks", []),
-        *issue.get("known_resolutions", [])
-    ]
+    title = issue.get("title", "")
+    category = issue.get("category", "")
 
-    return " ".join(fields)
+    symptoms = " ".join(issue.get("symptoms", []))
+    causes = " ".join(issue.get("possible_causes", []))
+    diagnostics = " ".join(issue.get("diagnostic_checks", []))
+    resolutions = " ".join(issue.get("known_resolutions", []))
+
+    return " ".join([
+        title,
+        title,
+        title,
+        category,
+        category,
+        symptoms,
+        symptoms,
+        symptoms,
+        causes,
+        diagnostics,
+        resolutions
+    ])
 
 
-def search_knowledge_base(query, top_k=3, min_similarity=0.15):
-    """Find relevant knowledge-base entries."""
+def search_knowledge_base(query, top_k=3, min_similarity=MIN_SIMILARITY):
+    """Find relevant knowledge-base entries using TF-IDF similarity."""
 
     if not query or not query.strip():
         return []
@@ -74,7 +90,6 @@ def search_knowledge_base(query, top_k=3, min_similarity=0.15):
 
         score = float(similarity_scores[index])
 
-        # Ignore weak matches
         if score < min_similarity:
             continue
 
@@ -87,3 +102,25 @@ def search_knowledge_base(query, top_k=3, min_similarity=0.15):
             break
 
     return results
+
+
+def is_ambiguous(
+    results,
+    min_top_score=AMBIGUITY_MIN_SCORE,
+    min_gap=AMBIGUITY_MIN_GAP
+):
+    """Identify competing relevant results using their similarity scores."""
+
+    if len(results) < 2:
+        return False
+
+    top_score = results[0]["similarity_score"]
+    second_score = results[1]["similarity_score"]
+
+    # Both results must be reasonably relevant
+    if second_score < min_top_score:
+        return False
+
+    score_gap = top_score - second_score
+
+    return score_gap < min_gap
